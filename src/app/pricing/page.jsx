@@ -15,6 +15,8 @@ export const metadata = {
     "zomato swiggy listing service price",
     "monthly SEO retainer price",
     "affordable website builder plans",
+    "social media marketing in affordable price",
+    "digital marketing in affordable price",
   ],
   alternates: {
     canonical: "https://www.growowl.online/pricing",

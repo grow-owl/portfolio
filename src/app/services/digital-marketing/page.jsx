@@ -14,6 +14,8 @@ export const metadata = {
     "lead generation campaigns",
     "conversion rate optimization cro",
     "performance marketing agency",
+    "social media marketing in affordable price",
+    "digital marketing in affordable price",
   ],
   alternates: {
     canonical: "https://www.growowl.online/services/digital-marketing",
