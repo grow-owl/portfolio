@@ -8,7 +8,7 @@ import { CategoryIcon } from "../../../components/VideoCategoryIcons";
 import CategoryVideoList from "../../../components/CategoryVideoList";
 import { getCmsData } from "../../../lib/cms";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export async function generateStaticParams() {
   return videoCategories.map((cat) => ({

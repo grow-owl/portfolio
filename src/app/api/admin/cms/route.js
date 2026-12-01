@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { getCmsData, saveCmsData, resetCmsData, DEFAULTS } from "../../../../lib/cms";
 
 function verifyAdmin(request) {
@@ -69,6 +70,9 @@ export async function POST(request) {
 
     if (action === "reset") {
       const resetData = await resetCmsData(collection);
+      revalidatePath("/");
+      revalidatePath("/pricing");
+      revalidatePath("/videos/[category]", "page");
       return NextResponse.json({
         success: true,
         message: `Reset ${collection} to default values`,
@@ -84,6 +88,9 @@ export async function POST(request) {
     }
 
     const savedData = await saveCmsData(collection, data);
+    revalidatePath("/");
+    revalidatePath("/pricing");
+    revalidatePath("/videos/[category]", "page");
 
     return NextResponse.json({
       success: true,

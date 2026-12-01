@@ -40,6 +40,11 @@ export const metadata = {
     "pay per click ppc management",
     "conversion rate optimization cro",
     "best web design studio India",
+    "web development agency in Siliguri",
+    "digital marketing agency Siliguri",
+    "video marketing agency Siliguri",
+    "seo agency Siliguri",
+    "social media marketing North Bengal",
     "freelance website builder",
     "freelance full stack developer",
     "freelance seo specialist",
@@ -55,13 +60,6 @@ export const metadata = {
     email: false,
     address: false,
     telephone: false,
-  },
-  alternates: {
-    canonical: "https://www.growowl.online/",
-    languages: {
-      "x-default": "https://www.growowl.online/",
-      en: "https://www.growowl.online/",
-    },
   },
   openGraph: {
     type: "website",
@@ -135,17 +133,22 @@ const jsonLdGraph = {
       priceRange: "$$",
       address: {
         "@type": "PostalAddress",
-        streetAddress: "Remote / Online Services",
-        addressLocality: "Kolkata",
+        streetAddress: "Siliguri, North Bengal",
+        addressLocality: "Siliguri",
         addressRegion: "West Bengal",
-        postalCode: "700001",
+        postalCode: "734003",
         addressCountry: "IN",
       },
       geo: {
         "@type": "GeoCoordinates",
-        latitude: 22.5726,
-        longitude: 88.3639,
+        latitude: 26.7271,
+        longitude: 88.3953,
       },
+      areaServed: [
+        { "@type": "City", name: "Siliguri" },
+        { "@type": "State", name: "West Bengal" },
+        { "@type": "Country", name: "India" },
+      ],
       openingHoursSpecification: [
         {
           "@type": "OpeningHoursSpecification",
@@ -170,7 +173,7 @@ const jsonLdGraph = {
         "https://www.facebook.com/growowl",
       ],
       description:
-        "GrowOwl is a premier web development, web design, and SEO digital marketing agency. We build custom full-stack React & Next.js web applications, e-commerce stores, custom databases, and search-optimized lead generation funnels.",
+        "GrowOwl is a Siliguri-based web development, web design, video marketing, and SEO digital marketing agency. We build custom full-stack React & Next.js web applications, viral reels strategies, and search-optimized lead generation funnels for local and national businesses.",
     },
     {
       "@type": "Organization",
@@ -194,44 +197,6 @@ const jsonLdGraph = {
       publisher: {
         "@id": "https://www.growowl.online/#organization",
       },
-    },
-    {
-      "@type": "FAQPage",
-      "@id": "https://www.growowl.online/#faq",
-      mainEntity: [
-        {
-          "@type": "Question",
-          name: "How long does a typical web development or design project take?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Most web development and web design projects are completed within 2 to 8 weeks depending on complexity. Landing pages take 1-2 weeks, custom business websites take 2-3 weeks, and complex full-stack web applications take 4-8 weeks.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "What makes GrowOwl different from other web design and digital marketing agencies?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "We build 100% custom-engineered websites using React and Next.js rather than slow templates or bloated page builders. Every site comes with built-in technical SEO, sub-second load times, and direct access to senior developers and designers.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Do your web development services include SEO and Digital Marketing?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Yes! All our web development and web design projects include foundational technical SEO, clean HTML5 structure, schema JSON-LD data, fast page speeds, and sitemap indexing to ensure your business ranks high on Google, Bing, and AI search engines.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Can you build custom full-stack web applications and e-commerce stores?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Absolutely. We engineer custom React and Next.js frontends paired with Node.js, Express, and MongoDB backends, as well as bespoke e-commerce solutions, booking portals, and interactive web tools.",
-          },
-        },
-      ],
     },
   ],
 };

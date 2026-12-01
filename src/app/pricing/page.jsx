@@ -62,7 +62,7 @@ const jsonLd = {
 
 import { getCmsData } from "../../lib/cms";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 export default async function PricingPage() {
   const pricing = await getCmsData("pricing");

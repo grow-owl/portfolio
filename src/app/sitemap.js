@@ -1,3 +1,5 @@
+import { videoCategories } from "../data/videoCategoriesData";
+
 const baseUrl = "https://www.growowl.online";
 
 export default function sitemap() {
@@ -18,9 +20,28 @@ export default function sitemap() {
     { path: "/terms", priority: 0.3, changeFrequency: "yearly" },
   ];
 
-  return routes.map((item) => ({
+  const categoryRoutes = [];
+  videoCategories.forEach((cat) => {
+    categoryRoutes.push({
+      path: `/videos/${cat.categorySlug}`,
+      priority: 0.85,
+      changeFrequency: "weekly",
+    });
+
+    (cat.videoTypes || []).forEach((video) => {
+      categoryRoutes.push({
+        path: `/videos/${cat.categorySlug}/${video.id}`,
+        priority: 0.75,
+        changeFrequency: "monthly",
+      });
+    });
+  });
+
+  const lastModified = new Date();
+
+  return [...routes, ...categoryRoutes].map((item) => ({
     url: `${baseUrl}${item.path}`,
-    lastModified: new Date(),
+    lastModified,
     changeFrequency: item.changeFrequency,
     priority: item.priority,
   }));
