@@ -10,8 +10,8 @@
     "frequency": "2 Every Week Reel / 1 Post / 3 Stories",
     "targets": {
       "reels": 8,
-      "posts": 6,
-      "stories": 12
+      "posts": 0,
+      "stories": 0
     },
     "items": [
       {
