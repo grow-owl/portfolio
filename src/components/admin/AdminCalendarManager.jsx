@@ -111,8 +111,8 @@ export default function AdminCalendarManager({ passcode, showToast }) {
   const [selectedType, setSelectedType] = useState("all");
   const [selectedStatus, setSelectedStatus] = useState("all");
   const [viewMode, setViewMode] = useState("calendar"); // "calendar" | "table" | "board"
-  const [currentYear, setCurrentYear] = useState(2026);
-  const [currentMonth, setCurrentMonth] = useState(9); // 9 = October
+  const [currentYear, setCurrentYear] = useState(() => new Date().getFullYear());
+  const [currentMonth, setCurrentMonth] = useState(() => new Date().getMonth());
   const [selectedMonthFilter, setSelectedMonthFilter] = useState("all"); // "all" or month index 0-11
 
   // Modals
@@ -192,22 +192,6 @@ export default function AdminCalendarManager({ passcode, showToast }) {
   }, [fetchCalendars]);
 
   const currentCalendar = calendars.find((c) => c.id === activeClient) || calendars[0] || null;
-
-  // Automatically sync calendar grid view to the client's configured month
-  useEffect(() => {
-    if (currentCalendar?.month) {
-      const parts = currentCalendar.month.split(" ");
-      if (parts.length === 2) {
-        const mNames = ["january","february","march","april","may","june","july","august","september","october","november","december"];
-        const mIdx = mNames.indexOf(parts[0].toLowerCase());
-        const yr = parseInt(parts[1], 10);
-        if (mIdx !== -1 && !isNaN(yr)) {
-          setCurrentMonth(mIdx);
-          setCurrentYear(yr);
-        }
-      }
-    }
-  }, [currentCalendar?.month, currentCalendar?.id]);
 
   // Open settings modal
   const openSettings = () => {
@@ -295,6 +279,43 @@ export default function AdminCalendarManager({ passcode, showToast }) {
     }
   };
 
+  const handleDeleteClient = async (calToDelete = currentCalendar) => {
+    if (!calToDelete) return;
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${calToDelete.clientName}" and all their scheduled content? This action cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    try {
+      const res = await fetch("/api/admin/calendars", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-passcode": getPasscode(),
+        },
+        body: JSON.stringify({
+          action: "delete_client",
+          clientId: calToDelete.id,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        showToast?.(`Removed "${calToDelete.clientName}" from Content Planning.`, "success");
+        setIsSettingsModalOpen(false);
+        const remaining = data.calendars || calendars.filter((c) => c.id !== calToDelete.id);
+        setCalendars(remaining);
+        if (activeClient === calToDelete.id) {
+          setActiveClient(remaining[0]?.id || "");
+        }
+      } else {
+        showToast?.(data.message || "Failed to delete client.", "error");
+      }
+    } catch {
+      showToast?.("Error deleting client.", "error");
+    }
+  };
+
   const handleSaveItem = async (itemData) => {
     if (!currentCalendar) return;
 
@@ -356,6 +377,8 @@ export default function AdminCalendarManager({ passcode, showToast }) {
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
         showToast?.("Post deleted from calendar.", "success");
+        setIsEditModalOpen(false);
+        setEditingItem(null);
         fetchCalendars();
       } else {
         showToast?.(data.message || "Failed to delete item.", "error");
@@ -461,21 +484,26 @@ export default function AdminCalendarManager({ passcode, showToast }) {
     return true;
   });
 
-  // Calculate detailed quotas & targets
-  const totalItems = items.length;
-  const publishedCount = items.filter((i) => i.status === "Published").length;
-  const inProgressCount = items.filter((i) => i.status === "In progress").length;
-  const plannedCount = items.filter((i) => i.status === "Planned").length;
+  // Calculate detailed quotas & targets for the currently selected month & year
+  const monthItems = items.filter((item) => {
+    const parsed = parseItemDate(item.postDate);
+    return parsed ? parsed.month === currentMonth && parsed.year === currentYear : false;
+  });
+
+  const totalItems = monthItems.length;
+  const publishedCount = monthItems.filter((i) => i.status === "Published").length;
+  const inProgressCount = monthItems.filter((i) => i.status === "In progress").length;
+  const plannedCount = monthItems.filter((i) => i.status === "Planned").length;
   const progressPercent = totalItems > 0 ? Math.round((publishedCount / totalItems) * 100) : 0;
 
   // Breakdown by Type
-  const reelsCount = items.filter((i) => i.contentType === "Reel" && i.status === "Published").length;
-  const postsCount = items.filter((i) => (i.contentType === "Image Post" || i.contentType === "Carousel") && i.status === "Published").length;
-  const storiesCount = items.filter((i) => i.contentType === "Story" && i.status === "Published").length;
+  const reelsCount = monthItems.filter((i) => i.contentType === "Reel" && i.status === "Published").length;
+  const postsCount = monthItems.filter((i) => (i.contentType === "Image Post" || i.contentType === "Carousel") && i.status === "Published").length;
+  const storiesCount = monthItems.filter((i) => i.contentType === "Story" && i.status === "Published").length;
 
-  const reelsTarget = currentCalendar?.targets?.reels || 8;
-  const postsTarget = currentCalendar?.targets?.posts || 6;
-  const storiesTarget = currentCalendar?.targets?.stories || 12;
+  const reelsTarget = currentCalendar?.targets?.reels ?? 8;
+  const postsTarget = currentCalendar?.targets?.posts ?? 6;
+  const storiesTarget = currentCalendar?.targets?.stories ?? 12;
 
   // Group items by week
   const weeksList = ["Week 1", "Week 2", "Week 3", "Week 4"];
@@ -579,7 +607,7 @@ export default function AdminCalendarManager({ passcode, showToast }) {
               <h2 className="text-xl sm:text-2xl font-black text-ink tracking-tight flex items-center gap-2">
                 <span>{currentCalendar?.clientName}</span>
                 <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-accent/10 text-accent border border-accent/20">
-                  {currentCalendar?.month || "October 2026"}
+                  {MONTH_NAMES[currentMonth]} {currentYear}
                 </span>
               </h2>
 
@@ -590,6 +618,15 @@ export default function AdminCalendarManager({ passcode, showToast }) {
                 title="Edit Plan, Pricing & Deliverables"
               >
                 <Settings className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleDeleteClient(currentCalendar)}
+                className="p-1.5 text-rose-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                title="Delete / Discontinue Client"
+              >
+                <Trash2 className="w-4 h-4" />
               </button>
             </div>
 
@@ -657,7 +694,7 @@ export default function AdminCalendarManager({ passcode, showToast }) {
             <div className="w-full h-2 rounded-full bg-rose-200 overflow-hidden mt-2">
               <div
                 className="h-full bg-rose-600 rounded-full transition-all duration-500"
-                style={{ width: `${Math.min(100, Math.round((reelsCount / reelsTarget) * 100))}%` }}
+                style={{ width: `${reelsTarget > 0 ? Math.min(100, Math.round((reelsCount / reelsTarget) * 100)) : 0}%` }}
               />
             </div>
             <div className="text-[10px] text-rose-700/80 mt-1.5">
@@ -676,7 +713,7 @@ export default function AdminCalendarManager({ passcode, showToast }) {
             <div className="w-full h-2 rounded-full bg-blue-200 overflow-hidden mt-2">
               <div
                 className="h-full bg-blue-600 rounded-full transition-all duration-500"
-                style={{ width: `${Math.min(100, Math.round((postsCount / postsTarget) * 100))}%` }}
+                style={{ width: `${postsTarget > 0 ? Math.min(100, Math.round((postsCount / postsTarget) * 100)) : 0}%` }}
               />
             </div>
             <div className="text-[10px] text-blue-700/80 mt-1.5">
@@ -695,7 +732,7 @@ export default function AdminCalendarManager({ passcode, showToast }) {
             <div className="w-full h-2 rounded-full bg-amber-200 overflow-hidden mt-2">
               <div
                 className="h-full bg-amber-600 rounded-full transition-all duration-500"
-                style={{ width: `${Math.min(100, Math.round((storiesCount / storiesTarget) * 100))}%` }}
+                style={{ width: `${storiesTarget > 0 ? Math.min(100, Math.round((storiesCount / storiesTarget) * 100)) : 0}%` }}
               />
             </div>
             <div className="text-[10px] text-amber-700/80 mt-1.5">
@@ -724,81 +761,94 @@ export default function AdminCalendarManager({ passcode, showToast }) {
         </div>
       </div>
 
-      {/* Week Tabs, Month Selector & Quick Filters Bar */}
+      {/* Month Selector, Navigation Arrows & Quick Filters Bar */}
       <div className="bg-white p-3 rounded-2xl border border-ink/8 shadow-xs flex flex-col xl:flex-row gap-2.5 items-stretch xl:items-center justify-between">
-        {/* Month Dropdown & Weekly Sprints Filter */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 xl:pb-0 scrollbar-none shrink-0">
-          {/* Month Dropdown Selector */}
+        {/* Month Dropdown & Navigation Arrows */}
+        <div className="flex items-center gap-2 shrink-0">
           <div className="relative shrink-0">
             <select
-              value={selectedMonthFilter === "all" ? "all" : `${currentYear}-${currentMonth}`}
+              value={`${currentYear}-${currentMonth}`}
               onChange={(e) => {
-                if (e.target.value === "all") {
-                  setSelectedMonthFilter("all");
-                } else {
-                  const [y, m] = e.target.value.split("-").map(Number);
-                  setCurrentYear(y);
-                  setCurrentMonth(m);
-                  setSelectedMonthFilter(m);
-                }
+                const [y, m] = e.target.value.split("-").map(Number);
+                setCurrentYear(y);
+                setCurrentMonth(m);
+                setSelectedWeek("all");
               }}
-              className="appearance-none bg-slate-100 hover:bg-slate-200 border border-ink/10 text-xs font-bold text-ink pl-2.5 pr-6 py-1.5 rounded-xl focus:outline-hidden cursor-pointer"
+              aria-label="Select Month and Year"
+              className="appearance-none h-9 bg-ink hover:bg-ink/90 text-white text-xs font-bold pl-3.5 pr-8 rounded-xl focus:outline-hidden cursor-pointer shadow-xs transition-colors"
             >
-              <option value="all">All Months</option>
-              <optgroup label="2026">
+              <optgroup label="2026" className="text-ink bg-white">
                 {MONTH_NAMES.map((name, idx) => (
-                  <option key={`2026-${idx}`} value={`2026-${idx}`}>
+                  <option key={`2026-${idx}`} value={`2026-${idx}`} className="text-ink bg-white">
                     {name} 2026
                   </option>
                 ))}
               </optgroup>
-              <optgroup label="2027">
+              <optgroup label="2027" className="text-ink bg-white">
                 {MONTH_NAMES.map((name, idx) => (
-                  <option key={`2027-${idx}`} value={`2027-${idx}`}>
+                  <option key={`2027-${idx}`} value={`2027-${idx}`} className="text-ink bg-white">
                     {name} 2027
                   </option>
                 ))}
               </optgroup>
             </select>
-            <ChevronDown className="w-3.5 h-3.5 absolute right-2 top-1/2 -translate-y-1/2 text-ink/40 pointer-events-none" />
+            <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-white/80 pointer-events-none" />
           </div>
 
-          <span className="text-ink/20 shrink-0 hidden sm:inline">|</span>
-
-          {/* Sprints for the selected month */}
-          <button
-            type="button"
-            onClick={() => setSelectedWeek("all")}
-            className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-              selectedWeek === "all" ? "bg-ink text-white shadow-xs" : "bg-slate-100 hover:bg-slate-200 text-ink/70"
-            }`}
-          >
-            All {selectedMonthFilter === "all" ? "Months" : MONTH_NAMES[currentMonth]}
-          </button>
-          {weeksList.map((wk) => (
+          <div className="flex items-center h-9 border border-ink/10 rounded-xl overflow-hidden bg-slate-50">
             <button
-              key={wk}
               type="button"
-              onClick={() => setSelectedWeek(wk)}
-              className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-                selectedWeek === wk ? "bg-ink text-white shadow-xs" : "bg-slate-100 hover:bg-slate-200 text-ink/70"
-              }`}
+              onClick={() => {
+                let newM = currentMonth - 1;
+                let newY = currentYear;
+                if (currentMonth === 0) {
+                  newM = 11;
+                  newY = currentYear - 1;
+                  setCurrentYear(newY);
+                }
+                setCurrentMonth(newM);
+                if (selectedMonthFilter !== "all") {
+                  setSelectedMonthFilter(newM);
+                }
+              }}
+              className="h-full px-2.5 hover:bg-slate-200/70 text-ink/70 hover:text-ink cursor-pointer transition-colors flex items-center justify-center"
+              title="Previous Month"
             >
-              {wk}
+              <ChevronLeft className="w-3.5 h-3.5" />
             </button>
-          ))}
+            <button
+              type="button"
+              onClick={() => {
+                let newM = currentMonth + 1;
+                let newY = currentYear;
+                if (currentMonth === 11) {
+                  newM = 0;
+                  newY = currentYear + 1;
+                  setCurrentYear(newY);
+                }
+                setCurrentMonth(newM);
+                if (selectedMonthFilter !== "all") {
+                  setSelectedMonthFilter(newM);
+                }
+              }}
+              className="h-full px-2.5 hover:bg-slate-200/70 text-ink/70 hover:text-ink cursor-pointer border-l border-ink/10 transition-colors flex items-center justify-center"
+              title="Next Month"
+            >
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
 
-        {/* Right Controls: Search, Type, Status & Add */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 xl:pb-0 scrollbar-none">
-          <div className="relative min-w-[130px] sm:min-w-[150px]">
+        {/* Right Controls: Search, Type, Status, View Mode & Add */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0 scrollbar-none">
+          <div className="relative min-w-[140px] sm:min-w-[170px] flex-1 xl:flex-none">
             <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-ink/40 pointer-events-none" />
             <input
               type="text"
               placeholder="Search posts..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-ink/10 rounded-xl text-xs text-ink placeholder:text-ink/40 focus:outline-hidden"
+              className="w-full h-9 pl-8 pr-3 bg-slate-50 border border-ink/10 rounded-xl text-xs text-ink placeholder:text-ink/40 focus:outline-hidden focus:border-ink/30"
             />
           </div>
 
@@ -806,32 +856,32 @@ export default function AdminCalendarManager({ passcode, showToast }) {
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="appearance-none bg-slate-50 border border-ink/10 text-xs font-semibold text-ink pl-2 pr-5 py-1.5 rounded-xl focus:outline-hidden cursor-pointer"
+              className="appearance-none h-9 bg-slate-50 border border-ink/10 text-xs font-semibold text-ink pl-3 pr-7 rounded-xl focus:outline-hidden cursor-pointer"
             >
               <option value="all">All Types</option>
               <option value="reel">Reels</option>
               <option value="image post">Posts</option>
               <option value="story">Stories</option>
             </select>
-            <ChevronDown className="w-3 h-3 absolute right-1.5 top-1/2 -translate-y-1/2 text-ink/40 pointer-events-none" />
+            <ChevronDown className="w-3.5 h-3.5 absolute right-2 top-1/2 -translate-y-1/2 text-ink/40 pointer-events-none" />
           </div>
 
           <div className="relative shrink-0">
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="appearance-none bg-slate-50 border border-ink/10 text-xs font-semibold text-ink pl-2 pr-5 py-1.5 rounded-xl focus:outline-hidden cursor-pointer"
+              className="appearance-none h-9 bg-slate-50 border border-ink/10 text-xs font-semibold text-ink pl-3 pr-7 rounded-xl focus:outline-hidden cursor-pointer"
             >
               <option value="all">All Status</option>
               <option value="published">Published</option>
               <option value="in progress">In Progress</option>
               <option value="planned">Planned</option>
             </select>
-            <ChevronDown className="w-3 h-3 absolute right-1.5 top-1/2 -translate-y-1/2 text-ink/40 pointer-events-none" />
+            <ChevronDown className="w-3.5 h-3.5 absolute right-2 top-1/2 -translate-y-1/2 text-ink/40 pointer-events-none" />
           </div>
 
           {/* View Mode Toggle: Calendar, Schedule (Table), Pipeline (Board) */}
-          <div className="bg-slate-100 p-0.5 rounded-xl border border-ink/8 flex items-center shrink-0">
+          <div className="bg-slate-100 h-9 p-0.5 rounded-xl border border-ink/8 flex items-center shrink-0">
             <button
               type="button"
               onClick={() => setViewMode("calendar")}
@@ -888,7 +938,7 @@ export default function AdminCalendarManager({ passcode, showToast }) {
               });
               setIsEditModalOpen(true);
             }}
-            className="inline-flex items-center gap-1 px-3 py-1.5 bg-accent text-white rounded-xl text-xs font-bold hover:bg-accent/90 active:scale-95 transition-all cursor-pointer shrink-0 shadow-xs"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-accent text-white rounded-xl text-xs font-bold hover:bg-accent/90 active:scale-95 transition-all cursor-pointer shrink-0 shadow-xs"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Post</span>
@@ -906,52 +956,6 @@ export default function AdminCalendarManager({ passcode, showToast }) {
               <h3 className="text-xs sm:text-sm font-black text-ink">
                 {new Date(currentYear, currentMonth).toLocaleDateString("en-US", { month: "long", year: "numeric" })} Calendar Grid
               </h3>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-700 bg-white border border-slate-200 px-3 py-1 rounded-lg shadow-2xs">
-                {new Date(currentYear, currentMonth).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
-              </span>
-              <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
-                <button
-                  type="button"
-                  onClick={() => {
-                    let newM = currentMonth - 1;
-                    let newY = currentYear;
-                    if (currentMonth === 0) {
-                      newM = 11;
-                      newY = currentYear - 1;
-                      setCurrentYear(newY);
-                    }
-                    setCurrentMonth(newM);
-                    if (selectedMonthFilter !== "all") {
-                      setSelectedMonthFilter(newM);
-                    }
-                  }}
-                  className="p-1.5 hover:bg-slate-100 text-slate-600 cursor-pointer"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    let newM = currentMonth + 1;
-                    let newY = currentYear;
-                    if (currentMonth === 11) {
-                      newM = 0;
-                      newY = currentYear + 1;
-                      setCurrentYear(newY);
-                    }
-                    setCurrentMonth(newM);
-                    if (selectedMonthFilter !== "all") {
-                      setSelectedMonthFilter(newM);
-                    }
-                  }}
-                  className="p-1.5 hover:bg-slate-100 text-slate-600 cursor-pointer border-l border-slate-200"
-                >
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
             </div>
           </div>
 
@@ -974,14 +978,38 @@ export default function AdminCalendarManager({ passcode, showToast }) {
                 : [];
               const hasPosts = dayItems.length > 0;
 
+              const openNewPostForDay = () => {
+                if (!cell.isCurrentMonth) return;
+                const formattedDate = `${String(cell.dayNumber).padStart(2, "0")}.${String(currentMonth + 1).padStart(2, "0")}.${String(currentYear).slice(-2)}`;
+                setEditingItem({
+                  id: `post_${Date.now()}`,
+                  channel: "INSTAGRAM",
+                  day: new Date(currentYear, currentMonth, cell.dayNumber).toLocaleDateString("en-US", { weekday: "long" }),
+                  week: cell.dayNumber <= 7 ? "Week 1" : cell.dayNumber <= 14 ? "Week 2" : cell.dayNumber <= 21 ? "Week 3" : "Week 4",
+                  contentType: "Reel",
+                  postDate: formattedDate,
+                  campaign: "Lead Generation",
+                  topic: "",
+                  format: "Short Form",
+                  status: "Planned",
+                  script: "",
+                  editingStatus: "Not Started",
+                  referenceReel: "",
+                  publishedLink: "",
+                });
+                setIsEditModalOpen(true);
+              };
+
               return (
                 <div
                   key={idx}
+                  onDoubleClick={openNewPostForDay}
+                  title={cell.isCurrentMonth ? "Double-click to schedule a post" : undefined}
                   className={`min-h-[120px] p-2 flex flex-col justify-between transition-colors ${
                     cell.isCurrentMonth
                       ? hasPosts
-                        ? "bg-white hover:bg-purple-50/15"
-                        : "bg-white hover:bg-slate-50/60"
+                        ? "bg-white hover:bg-purple-50/15 cursor-pointer"
+                        : "bg-white hover:bg-slate-50/60 cursor-pointer"
                       : "bg-slate-50/50 text-slate-300"
                   }`}
                 >
@@ -1001,26 +1029,7 @@ export default function AdminCalendarManager({ passcode, showToast }) {
                     {cell.isCurrentMonth && (
                       <button
                         type="button"
-                        onClick={() => {
-                          const formattedDate = `${String(cell.dayNumber).padStart(2, "0")}.${String(currentMonth + 1).padStart(2, "0")}.${String(currentYear).slice(-2)}`;
-                          setEditingItem({
-                            id: `post_${Date.now()}`,
-                            channel: "INSTAGRAM",
-                            day: new Date(currentYear, currentMonth, cell.dayNumber).toLocaleDateString("en-US", { weekday: "long" }),
-                            week: cell.dayNumber <= 7 ? "Week 1" : cell.dayNumber <= 14 ? "Week 2" : cell.dayNumber <= 21 ? "Week 3" : "Week 4",
-                            contentType: "Reel",
-                            postDate: formattedDate,
-                            campaign: "Lead Generation",
-                            topic: "",
-                            format: "Short Form",
-                            status: "Planned",
-                            script: "",
-                            editingStatus: "Not Started",
-                            referenceReel: "",
-                            publishedLink: "",
-                          });
-                          setIsEditModalOpen(true);
-                        }}
+                        onClick={openNewPostForDay}
                         className="text-ink/30 hover:text-purple-600 p-0.5 rounded hover:bg-purple-50 cursor-pointer"
                         title="Add post for this day"
                       >
@@ -1031,34 +1040,64 @@ export default function AdminCalendarManager({ passcode, showToast }) {
 
                   {/* Posts for this Day */}
                   <div className="space-y-1.5 flex-1 overflow-y-auto max-h-[85px] pr-0.5 scrollbar-thin">
-                    {dayItems.map((item) => (
-                      <div
-                        key={item.id}
-                        onClick={() => {
-                          setEditingItem(item);
-                          setIsEditModalOpen(true);
-                        }}
-                        className="p-1.5 rounded-lg border border-ink/10 bg-white hover:border-purple-300 hover:shadow-2xs transition-all cursor-pointer group space-y-1"
-                      >
-                        <div className="flex items-center justify-between gap-1">
-                          <span className={`inline-flex items-center px-1.5 py-0.2 rounded text-[8.5px] font-bold border ${TYPE_BADGES[item.contentType] || TYPE_BADGES.Reel}`}>
-                            {item.contentType}
-                          </span>
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              item.status === "Published"
-                                ? "bg-emerald-500"
-                                : item.status === "In progress"
-                                ? "bg-amber-500"
-                                : "bg-slate-400"
-                            }`}
-                          />
+                    {dayItems.map((item) => {
+                      const isCompleted = item.status === "Published";
+                      return (
+                        <div
+                          key={item.id}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setEditingItem(item);
+                            setIsEditModalOpen(true);
+                          }}
+                          onDoubleClick={(e) => e.stopPropagation()}
+                          className={`p-1.5 rounded-lg border bg-white hover:border-purple-300 hover:shadow-2xs transition-all cursor-pointer group space-y-1 ${
+                            isCompleted ? "border-emerald-200 bg-emerald-50/30" : "border-ink/10"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className={`inline-flex items-center px-1.5 py-0.2 rounded text-[8.5px] font-bold border ${TYPE_BADGES[item.contentType] || TYPE_BADGES.Reel}`}>
+                              {item.contentType}
+                            </span>
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleSaveItem({
+                                    ...item,
+                                    status: isCompleted ? "Planned" : "Published",
+                                    editingStatus: isCompleted ? item.editingStatus : "Completed",
+                                  });
+                                }}
+                                title={isCompleted ? "Completed (Click to reopen)" : "Mark as Complete"}
+                                className={`opacity-0 group-hover:opacity-100 p-0.5 rounded transition-all cursor-pointer ${
+                                  isCompleted
+                                    ? "opacity-100 text-emerald-600 hover:bg-emerald-100"
+                                    : "text-ink/40 hover:text-emerald-600 hover:bg-emerald-50"
+                                }`}
+                              >
+                                <CheckCircle2 className="w-3 h-3" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDeleteItem(item.id);
+                                }}
+                                title="Delete Post"
+                                className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-ink/40 hover:text-rose-600 hover:bg-rose-50 transition-all cursor-pointer"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </div>
+                          </div>
+                          <div className={`text-[10px] font-bold leading-tight line-clamp-2 group-hover:text-purple-700 ${isCompleted ? "text-emerald-900" : "text-ink"}`}>
+                            {item.topic}
+                          </div>
                         </div>
-                        <div className="text-[10px] font-bold text-ink leading-tight line-clamp-2 group-hover:text-purple-700">
-                          {item.topic}
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               );
@@ -1520,20 +1559,53 @@ export default function AdminCalendarManager({ passcode, showToast }) {
                 />
               </div>
 
-              <div className="pt-3 border-t border-ink/8 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsEditModalOpen(false)}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-ink/70 rounded-xl text-xs font-bold cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 bg-accent text-white rounded-xl text-xs font-bold hover:bg-accent/90 cursor-pointer shadow-xs"
-                >
-                  Save Entry
-                </button>
+              <div className="pt-3 border-t border-ink/8 flex flex-wrap items-center justify-between gap-2">
+                {currentCalendar?.items?.some((i) => i.id === editingItem.id) ? (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteItem(editingItem.id)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-xl text-xs font-bold cursor-pointer transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Delete</span>
+                    </button>
+                    {editingItem.status !== "Published" && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleSaveItem({
+                            ...editingItem,
+                            status: "Published",
+                            editingStatus: "Completed",
+                          })
+                        }
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-bold cursor-pointer transition-colors"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Mark Complete</span>
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div />
+                )}
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsEditModalOpen(false)}
+                    className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-ink/70 rounded-xl text-xs font-bold cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-5 py-2 bg-accent text-white rounded-xl text-xs font-bold hover:bg-accent/90 cursor-pointer shadow-xs"
+                  >
+                    Save Entry
+                  </button>
+                </div>
               </div>
             </form>
           </div>
@@ -1627,13 +1699,25 @@ export default function AdminCalendarManager({ passcode, showToast }) {
                     <span className="text-[10px] text-ink/50">Reels</span>
                     <input
                       type="number"
-                      value={settingsForm.targets?.reels || 8}
+                      min="0"
+                      value={settingsForm.targets?.reels ?? 0}
                       onChange={(e) =>
                         setSettingsForm({
                           ...settingsForm,
-                          targets: { ...settingsForm.targets, reels: parseInt(e.target.value, 10) || 0 },
+                          targets: {
+                            ...settingsForm.targets,
+                            reels: e.target.value === "" ? "" : Math.max(0, parseInt(e.target.value, 10) || 0),
+                          },
                         })
                       }
+                      onBlur={(e) => {
+                        if (e.target.value === "") {
+                          setSettingsForm({
+                            ...settingsForm,
+                            targets: { ...settingsForm.targets, reels: 0 },
+                          });
+                        }
+                      }}
                       className="w-full p-2 bg-slate-50 border border-ink/10 rounded-xl text-xs font-bold"
                     />
                   </div>
@@ -1641,13 +1725,25 @@ export default function AdminCalendarManager({ passcode, showToast }) {
                     <span className="text-[10px] text-ink/50">Posts</span>
                     <input
                       type="number"
-                      value={settingsForm.targets?.posts || 6}
+                      min="0"
+                      value={settingsForm.targets?.posts ?? 0}
                       onChange={(e) =>
                         setSettingsForm({
                           ...settingsForm,
-                          targets: { ...settingsForm.targets, posts: parseInt(e.target.value, 10) || 0 },
+                          targets: {
+                            ...settingsForm.targets,
+                            posts: e.target.value === "" ? "" : Math.max(0, parseInt(e.target.value, 10) || 0),
+                          },
                         })
                       }
+                      onBlur={(e) => {
+                        if (e.target.value === "") {
+                          setSettingsForm({
+                            ...settingsForm,
+                            targets: { ...settingsForm.targets, posts: 0 },
+                          });
+                        }
+                      }}
                       className="w-full p-2 bg-slate-50 border border-ink/10 rounded-xl text-xs font-bold"
                     />
                   </div>
@@ -1655,13 +1751,25 @@ export default function AdminCalendarManager({ passcode, showToast }) {
                     <span className="text-[10px] text-ink/50">Stories</span>
                     <input
                       type="number"
-                      value={settingsForm.targets?.stories || 12}
+                      min="0"
+                      value={settingsForm.targets?.stories ?? 0}
                       onChange={(e) =>
                         setSettingsForm({
                           ...settingsForm,
-                          targets: { ...settingsForm.targets, stories: parseInt(e.target.value, 10) || 0 },
+                          targets: {
+                            ...settingsForm.targets,
+                            stories: e.target.value === "" ? "" : Math.max(0, parseInt(e.target.value, 10) || 0),
+                          },
                         })
                       }
+                      onBlur={(e) => {
+                        if (e.target.value === "") {
+                          setSettingsForm({
+                            ...settingsForm,
+                            targets: { ...settingsForm.targets, stories: 0 },
+                          });
+                        }
+                      }}
                       className="w-full p-2 bg-slate-50 border border-ink/10 rounded-xl text-xs font-bold"
                     />
                   </div>
@@ -1691,20 +1799,31 @@ export default function AdminCalendarManager({ passcode, showToast }) {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-ink/8 flex items-center justify-end gap-2">
+              <div className="pt-3 border-t border-ink/8 flex items-center justify-between gap-2">
                 <button
                   type="button"
-                  onClick={() => setIsSettingsModalOpen(false)}
-                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-ink/70 rounded-xl text-xs font-bold cursor-pointer"
+                  onClick={() => handleDeleteClient(currentCalendar)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-xl text-xs font-bold cursor-pointer transition-colors"
                 >
-                  Cancel
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete Client</span>
                 </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 bg-ink text-white rounded-xl text-xs font-bold hover:bg-ink/90 cursor-pointer shadow-xs"
-                >
-                  Save Settings
-                </button>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsSettingsModalOpen(false)}
+                    className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-ink/70 rounded-xl text-xs font-bold cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-5 py-2 bg-ink text-white rounded-xl text-xs font-bold hover:bg-ink/90 cursor-pointer shadow-xs"
+                  >
+                    Save Settings
+                  </button>
+                </div>
               </div>
             </form>
           </div>

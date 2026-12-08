@@ -3,7 +3,50 @@
 import { useState, useEffect, useCallback } from "react";
 import { ChevronDown } from "lucide-react";
 
-export default function AdminApplicationsManager({ passcode, showToast }) {
+const HIRING_ROLES = [
+  {
+    key: "video-editor",
+    title: "Video Editor Intern",
+    subtitle: "Creative & Storytelling Track",
+  },
+  {
+    key: "fullstack-dev",
+    title: "Full-Stack Developer Intern",
+    subtitle: "Engineering Track (Frontend & Backend)",
+  },
+];
+
+export default function AdminApplicationsManager({
+  passcode,
+  showToast,
+  hiringStatus,
+  onSaveHiring,
+  isSavingHiring = false,
+}) {
+  const [localHiring, setLocalHiring] = useState({
+    "video-editor": true,
+    "fullstack-dev": false,
+  });
+
+  useEffect(() => {
+    if (hiringStatus && typeof hiringStatus === "object") {
+      setLocalHiring({
+        "video-editor": hiringStatus["video-editor"] !== false,
+        "fullstack-dev": hiringStatus["fullstack-dev"] === true,
+      });
+    }
+  }, [hiringStatus]);
+
+  const handleToggleRoleHiring = async (roleKey) => {
+    const nextState = {
+      ...localHiring,
+      [roleKey]: !localHiring[roleKey],
+    };
+    setLocalHiring(nextState);
+    if (onSaveHiring) {
+      await onSaveHiring(nextState);
+    }
+  };
   const [applications, setApplications] = useState([]);
   const [metrics, setMetrics] = useState({
     total: 0,
@@ -280,6 +323,77 @@ export default function AdminApplicationsManager({ passcode, showToast }) {
 
   return (
     <div className="space-y-6">
+      {/* Hiring Open / Close Controls */}
+      <div className="p-5 bg-white rounded-2xl border border-ink/10 shadow-xs space-y-3.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 className="text-base font-bold text-ink">
+              Hiring &amp; Open Roles Control
+            </h3>
+            <p className="text-xs text-ink/60">
+              Toggle internship roles Active or Closed on the public{" "}
+              <a
+                href="/internship"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-accent font-semibold hover:underline"
+              >
+                /internship
+              </a>{" "}
+              page.
+            </p>
+          </div>
+          <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-ink/5 text-ink/70 self-start sm:self-auto">
+            {Object.values(localHiring).filter(Boolean).length} of {HIRING_ROLES.length} Active
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {HIRING_ROLES.map((role) => {
+            const isOpen = Boolean(localHiring[role.key]);
+            return (
+              <div
+                key={role.key}
+                className={`p-4 rounded-xl border transition-all flex items-center justify-between gap-3 ${
+                  isOpen
+                    ? "bg-emerald-50/50 border-emerald-200"
+                    : "bg-slate-50 border-ink/10"
+                }`}
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`w-2 h-2 rounded-full shrink-0 ${
+                        isOpen ? "bg-emerald-500 animate-pulse" : "bg-ink/30"
+                      }`}
+                    />
+                    <h4 className="font-bold text-sm text-ink truncate">
+                      {role.title}
+                    </h4>
+                  </div>
+                  <p className="text-[11px] text-ink/55 mt-0.5 truncate pl-4">
+                    {role.subtitle}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={isSavingHiring}
+                  onClick={() => handleToggleRoleHiring(role.key)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer shrink-0 border ${
+                    isOpen
+                      ? "bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700"
+                      : "bg-white text-ink/70 border-ink/15 hover:border-ink/30 hover:text-ink"
+                  } ${isSavingHiring ? "opacity-60 cursor-wait" : ""}`}
+                >
+                  {isOpen ? "Active (Open)" : "Closed"}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-card rounded-2xl border border-ink/10 shadow-xs">
         <div>

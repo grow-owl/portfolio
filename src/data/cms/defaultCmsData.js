@@ -285,3 +285,8 @@ export const DEFAULT_PRICING = {
     },
   ],
 };
+
+export const DEFAULT_HIRING = {
+  "video-editor": true,
+  "fullstack-dev": false,
+};

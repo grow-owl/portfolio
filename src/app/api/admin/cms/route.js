@@ -72,6 +72,7 @@ export async function POST(request) {
       const resetData = await resetCmsData(collection);
       revalidatePath("/");
       revalidatePath("/pricing");
+      revalidatePath("/internship");
       revalidatePath("/videos/[category]", "page");
       return NextResponse.json({
         success: true,
@@ -90,6 +91,7 @@ export async function POST(request) {
     const savedData = await saveCmsData(collection, data);
     revalidatePath("/");
     revalidatePath("/pricing");
+    revalidatePath("/internship");
     revalidatePath("/videos/[category]", "page");
 
     return NextResponse.json({

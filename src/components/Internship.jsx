@@ -67,7 +67,16 @@ const ROLES_DATA = {
   },
 };
 
-export default function Internship({ sectionNumber = "/001/" }) {
+export default function Internship({
+  sectionNumber = "/001/",
+  hiringStatus = { "video-editor": true, "fullstack-dev": false },
+}) {
+  const isVideoOpen = hiringStatus?.["video-editor"] !== false;
+  const isFullStackOpen = hiringStatus?.["fullstack-dev"] === true;
+  const isRoleOpen = (key) => (key === "fullstack-dev" ? isFullStackOpen : isVideoOpen);
+  const openCount = (isVideoOpen ? 1 : 0) + (isFullStackOpen ? 1 : 0);
+  const firstOpenKey = isVideoOpen ? "video-editor" : isFullStackOpen ? "fullstack-dev" : null;
+
   const heroRef = useScrollReveal();
   const rolesRef = useScrollReveal();
   const benefitsRef = useScrollReveal();
@@ -150,8 +159,10 @@ export default function Internship({ sectionNumber = "/001/" }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const openApplyModal = (roleKey = "video-editor") => {
-    const roleObj = ROLES_DATA[roleKey] || ROLES_DATA["video-editor"];
+  const openApplyModal = (roleKey = firstOpenKey || "video-editor") => {
+    const safeKey = isRoleOpen(roleKey) ? roleKey : firstOpenKey;
+    if (!safeKey) return;
+    const roleObj = ROLES_DATA[safeKey] || ROLES_DATA["video-editor"];
     setSelectedRoleKey(roleObj.id);
     setFormData((prev) => ({
       ...prev,
@@ -301,13 +312,23 @@ export default function Internship({ sectionNumber = "/001/" }) {
 
               {/* Action Buttons */}
               <div className="flex flex-wrap items-center gap-3.5 sm:gap-4 mb-9">
-                <button
-                  type="button"
-                  onClick={() => openApplyModal("video-editor")}
-                  className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-ink text-white hover:bg-accent font-semibold text-sm sm:text-[15px] cursor-pointer shadow-sm hover:shadow-[0_8px_24px_rgba(252,54,55,0.3)] transition-all"
-                >
-                  Apply Now →
-                </button>
+                {firstOpenKey ? (
+                  <button
+                    type="button"
+                    onClick={() => openApplyModal(firstOpenKey)}
+                    className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-ink text-white hover:bg-accent font-semibold text-sm sm:text-[15px] cursor-pointer shadow-sm hover:shadow-[0_8px_24px_rgba(252,54,55,0.3)] transition-all"
+                  >
+                    Apply Now →
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-ink/15 text-ink/50 font-semibold text-sm sm:text-[15px] cursor-not-allowed"
+                  >
+                    Hiring Closed
+                  </button>
+                )}
 
                 <a
                   href="#open-positions"
@@ -336,7 +357,9 @@ export default function Internship({ sectionNumber = "/001/" }) {
                     <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
                     <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                   </svg>
-                  2 Open Roles
+                  {openCount === 0
+                    ? "Hiring Closed"
+                    : `${openCount} Open Role${openCount === 1 ? "" : "s"}`}
                 </span>
                 <span className="text-ink/30">•</span>
                 <span className="flex items-center gap-1.5 font-semibold text-ink">
@@ -362,49 +385,93 @@ export default function Internship({ sectionNumber = "/001/" }) {
                     </span>
                   </div>
                   <span className="px-3 py-1 rounded-full bg-cream text-ink text-xs font-semibold border border-ink/5">
-                    2 Tracks Open
+                    {openCount === 0
+                      ? "All Tracks Closed"
+                      : `${openCount} Track${openCount === 1 ? "" : "s"} Open`}
                   </span>
                 </div>
 
                 {/* Role 1 Card Item */}
-                <div
-                  onClick={() => openApplyModal("video-editor")}
-                  className="group p-4 rounded-2xl bg-cream-light/80 hover:bg-cream border border-ink/5 hover:border-ink/20 transition-all cursor-pointer mb-3"
-                >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="text-sm font-bold text-ink group-hover:text-ink leading-tight mb-0.5">
-                        Video Editor Intern
-                      </h4>
-                      <span className="text-[11px] text-ink/60 font-medium">
-                        Creative & Storytelling
+                {isVideoOpen ? (
+                  <div
+                    onClick={() => openApplyModal("video-editor")}
+                    className="group p-4 rounded-2xl bg-cream-light/80 hover:bg-cream border border-ink/5 hover:border-ink/20 transition-all cursor-pointer mb-3"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h4 className="text-sm font-bold text-ink group-hover:text-ink leading-tight mb-0.5">
+                          Video Editor Intern
+                        </h4>
+                        <span className="text-[11px] text-ink/60 font-medium">
+                          Creative &amp; Storytelling
+                        </span>
+                      </div>
+                      <span className="text-[11px] font-semibold text-ink bg-white px-3 py-1 rounded-full border border-ink/10 shadow-2xs group-hover:bg-ink group-hover:text-white transition-all">
+                        Apply →
                       </span>
                     </div>
-                    <span className="text-[11px] font-semibold text-ink bg-white px-3 py-1 rounded-full border border-ink/10 shadow-2xs group-hover:bg-ink group-hover:text-white transition-all">
-                      Apply →
-                    </span>
                   </div>
-                </div>
+                ) : (
+                  <div
+                    aria-disabled="true"
+                    className="p-4 rounded-2xl bg-cream-light/40 border border-ink/5 opacity-65 cursor-not-allowed mb-3"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h4 className="text-sm font-bold text-ink/70 leading-tight mb-0.5">
+                          Video Editor Intern
+                        </h4>
+                        <span className="text-[11px] text-ink/50 font-medium">
+                          Creative &amp; Storytelling
+                        </span>
+                      </div>
+                      <span className="text-[11px] font-semibold text-ink/55 bg-white/80 px-3 py-1 rounded-full border border-ink/10">
+                        Closed
+                      </span>
+                    </div>
+                  </div>
+                )}
 
                 {/* Role 2 Card Item */}
-                <div
-                  onClick={() => openApplyModal("fullstack-dev")}
-                  className="group p-4 rounded-2xl bg-cream-light/80 hover:bg-cream border border-ink/5 hover:border-ink/20 transition-all cursor-pointer"
-                >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="text-sm font-bold text-ink group-hover:text-ink leading-tight mb-0.5">
-                        Full-Stack Developer Intern
-                      </h4>
-                      <span className="text-[11px] text-ink/60 font-medium">
-                        Frontend & Backend
+                {isFullStackOpen ? (
+                  <div
+                    onClick={() => openApplyModal("fullstack-dev")}
+                    className="group p-4 rounded-2xl bg-cream-light/80 hover:bg-cream border border-ink/5 hover:border-ink/20 transition-all cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h4 className="text-sm font-bold text-ink group-hover:text-ink leading-tight mb-0.5">
+                          Full-Stack Developer Intern
+                        </h4>
+                        <span className="text-[11px] text-ink/60 font-medium">
+                          Frontend &amp; Backend
+                        </span>
+                      </div>
+                      <span className="text-[11px] font-semibold text-ink bg-white px-3 py-1 rounded-full border border-ink/10 shadow-2xs group-hover:bg-ink group-hover:text-white transition-all">
+                        Apply →
                       </span>
                     </div>
-                    <span className="text-[11px] font-semibold text-ink bg-white px-3 py-1 rounded-full border border-ink/10 shadow-2xs group-hover:bg-ink group-hover:text-white transition-all">
-                      Apply →
-                    </span>
                   </div>
-                </div>
+                ) : (
+                  <div
+                    aria-disabled="true"
+                    className="p-4 rounded-2xl bg-cream-light/40 border border-ink/5 opacity-65 cursor-not-allowed"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h4 className="text-sm font-bold text-ink/70 leading-tight mb-0.5">
+                          Full-Stack Developer Intern
+                        </h4>
+                        <span className="text-[11px] text-ink/50 font-medium">
+                          Frontend &amp; Backend
+                        </span>
+                      </div>
+                      <span className="text-[11px] font-semibold text-ink/55 bg-white/80 px-3 py-1 rounded-full border border-ink/10">
+                        Closed
+                      </span>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -436,15 +503,21 @@ export default function Internship({ sectionNumber = "/001/" }) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-stretch">
             {/* Position 1: Video Editor Intern */}
-            <div className="bg-white rounded-3xl p-7 sm:p-8 border border-ink/10 shadow-xs hover:border-ink/25 hover:shadow-md transition-all flex flex-col justify-between">
+            <div className={`rounded-3xl p-7 sm:p-8 border border-ink/10 shadow-xs transition-all flex flex-col justify-between ${isVideoOpen ? "bg-white hover:border-ink/25 hover:shadow-md" : "bg-white/75 opacity-80"}`}>
               <div>
                 <div className="flex items-center justify-between gap-3 mb-4">
-                  <span className="px-3 py-1 rounded-full bg-cream text-ink text-xs font-semibold border border-ink/5">
+                  <span className={`px-3 py-1 rounded-full bg-cream text-xs font-semibold border border-ink/5 ${isVideoOpen ? "text-ink" : "text-ink/70"}`}>
                     Creative Track
                   </span>
-                  <span className="text-xs text-ink/60 font-medium">
-                    3 Months · Remote
-                  </span>
+                  {isVideoOpen ? (
+                    <span className="text-xs text-ink/60 font-medium">
+                      3 Months · Remote
+                    </span>
+                  ) : (
+                    <span className="px-3 py-1 rounded-full bg-ink/5 text-ink/60 text-xs font-semibold border border-ink/10">
+                      Applications Closed
+                    </span>
+                  )}
                 </div>
 
                 <h3 className="text-2xl font-bold text-ink mb-1.5">
@@ -484,26 +557,42 @@ export default function Internship({ sectionNumber = "/001/" }) {
                 >
                   View Details →
                 </button>
-                <button
-                  type="button"
-                  onClick={() => openApplyModal("video-editor")}
-                  className="w-full py-2.5 px-4 rounded-full bg-ink text-white hover:bg-accent font-semibold text-xs sm:text-sm transition-all text-center shadow-xs cursor-pointer hover:shadow-[0_4px_16px_rgba(252,54,55,0.35)]"
-                >
-                  Apply Now →
-                </button>
+                {isVideoOpen ? (
+                  <button
+                    type="button"
+                    onClick={() => openApplyModal("video-editor")}
+                    className="w-full py-2.5 px-4 rounded-full bg-ink text-white hover:bg-accent font-semibold text-xs sm:text-sm transition-all text-center shadow-xs cursor-pointer hover:shadow-[0_4px_16px_rgba(252,54,55,0.35)]"
+                  >
+                    Apply Now →
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    className="w-full py-2.5 px-4 rounded-full bg-ink/10 text-ink/50 font-semibold text-xs sm:text-sm text-center cursor-not-allowed"
+                  >
+                    Hiring Closed
+                  </button>
+                )}
               </div>
             </div>
 
             {/* Position 2: Full-Stack Developer Intern */}
-            <div className="bg-white rounded-3xl p-7 sm:p-8 border border-ink/10 shadow-xs hover:border-ink/25 hover:shadow-md transition-all flex flex-col justify-between">
+            <div className={`rounded-3xl p-7 sm:p-8 border border-ink/10 shadow-xs transition-all flex flex-col justify-between ${isFullStackOpen ? "bg-white hover:border-ink/25 hover:shadow-md" : "bg-white/75 opacity-80"}`}>
               <div>
                 <div className="flex items-center justify-between gap-3 mb-4">
-                  <span className="px-3 py-1 rounded-full bg-cream text-ink text-xs font-semibold border border-ink/5">
+                  <span className={`px-3 py-1 rounded-full bg-cream text-xs font-semibold border border-ink/5 ${isFullStackOpen ? "text-ink" : "text-ink/70"}`}>
                     Engineering Track
                   </span>
-                  <span className="text-xs text-ink/60 font-medium">
-                    3 Months · Remote
-                  </span>
+                  {isFullStackOpen ? (
+                    <span className="text-xs text-ink/60 font-medium">
+                      3 Months · Remote
+                    </span>
+                  ) : (
+                    <span className="px-3 py-1 rounded-full bg-ink/5 text-ink/60 text-xs font-semibold border border-ink/10">
+                      Applications Closed
+                    </span>
+                  )}
                 </div>
 
                 <h3 className="text-2xl font-bold text-ink mb-1.5">
@@ -539,17 +628,27 @@ export default function Internship({ sectionNumber = "/001/" }) {
                 <button
                   type="button"
                   onClick={() => setDetailsRoleKey("fullstack-dev")}
-                  className="w-full py-2.5 px-4 rounded-full border border-ink/20 text-ink font-semibold text-xs sm:text-sm hover:border-ink hover:bg-cream/40 transition-colors text-center cursor-pointer"
+                  className="w-full py-2.5 px-4 rounded-full border border-ink/20 text-ink/80 font-semibold text-xs sm:text-sm hover:border-ink hover:bg-cream/40 transition-colors text-center cursor-pointer"
                 >
                   View Details →
                 </button>
-                <button
-                  type="button"
-                  onClick={() => openApplyModal("fullstack-dev")}
-                  className="w-full py-2.5 px-4 rounded-full bg-ink text-white hover:bg-accent font-semibold text-xs sm:text-sm transition-all text-center shadow-xs cursor-pointer hover:shadow-[0_4px_16px_rgba(252,54,55,0.35)]"
-                >
-                  Apply Now →
-                </button>
+                {isFullStackOpen ? (
+                  <button
+                    type="button"
+                    onClick={() => openApplyModal("fullstack-dev")}
+                    className="w-full py-2.5 px-4 rounded-full bg-ink text-white hover:bg-accent font-semibold text-xs sm:text-sm transition-all text-center shadow-xs cursor-pointer hover:shadow-[0_4px_16px_rgba(252,54,55,0.35)]"
+                  >
+                    Apply Now →
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    className="w-full py-2.5 px-4 rounded-full bg-ink/10 text-ink/50 font-semibold text-xs sm:text-sm text-center cursor-not-allowed"
+                  >
+                    Hiring Closed
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -834,13 +933,23 @@ export default function Internship({ sectionNumber = "/001/" }) {
               >
                 Close
               </button>
-              <button
-                type="button"
-                onClick={() => openApplyModal(detailsRoleKey)}
-                className="px-6 py-2.5 rounded-full bg-ink text-white hover:bg-accent font-semibold text-xs sm:text-sm transition-all text-center cursor-pointer shadow-xs hover:shadow-[0_4px_16px_rgba(252,54,55,0.35)]"
-              >
-                Apply for this Role →
-              </button>
+              {!isRoleOpen(detailsRoleKey) ? (
+                <button
+                  type="button"
+                  disabled
+                  className="px-6 py-2.5 rounded-full bg-ink/10 text-ink/50 font-semibold text-xs sm:text-sm text-center cursor-not-allowed"
+                >
+                  Hiring Closed
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openApplyModal(detailsRoleKey)}
+                  className="px-6 py-2.5 rounded-full bg-ink text-white hover:bg-accent font-semibold text-xs sm:text-sm transition-all text-center cursor-pointer shadow-xs hover:shadow-[0_4px_16px_rgba(252,54,55,0.35)]"
+                >
+                  Apply for this Role →
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -939,28 +1048,50 @@ export default function Internship({ sectionNumber = "/001/" }) {
                       Applying For *
                     </label>
                     <div className="grid grid-cols-2 gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() => handleRoleSelectInModal("video-editor")}
-                        className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition-all text-center cursor-pointer ${
-                          formData.role === "Video Editor Intern"
-                            ? "bg-ink text-white border-ink shadow-xs"
-                            : "bg-cream/40 text-ink/80 border-ink/10 hover:border-ink/30"
-                        }`}
-                      >
-                        Video Editor
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleRoleSelectInModal("fullstack-dev")}
-                        className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition-all text-center cursor-pointer ${
-                          formData.role === "Full-Stack Developer Intern"
-                            ? "bg-ink text-white border-ink shadow-xs"
-                            : "bg-cream/40 text-ink/80 border-ink/10 hover:border-ink/30"
-                        }`}
-                      >
-                        Full-Stack Developer
-                      </button>
+                      {isVideoOpen ? (
+                        <button
+                          type="button"
+                          onClick={() => handleRoleSelectInModal("video-editor")}
+                          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition-all text-center cursor-pointer ${
+                            formData.role === "Video Editor Intern"
+                              ? "bg-ink text-white border-ink shadow-xs"
+                              : "bg-cream/40 text-ink/80 border-ink/10 hover:border-ink/30"
+                          }`}
+                        >
+                          Video Editor
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled
+                          title="Video Editor hiring is currently closed"
+                          className="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border bg-ink/5 text-ink/40 border-ink/10 text-center cursor-not-allowed"
+                        >
+                          Video Editor (Closed)
+                        </button>
+                      )}
+                      {isFullStackOpen ? (
+                        <button
+                          type="button"
+                          onClick={() => handleRoleSelectInModal("fullstack-dev")}
+                          className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition-all text-center cursor-pointer ${
+                            formData.role === "Full-Stack Developer Intern"
+                              ? "bg-ink text-white border-ink shadow-xs"
+                              : "bg-cream/40 text-ink/80 border-ink/10 hover:border-ink/30"
+                          }`}
+                        >
+                          Full-Stack Developer
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled
+                          title="Full-Stack Developer hiring is currently closed"
+                          className="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border bg-ink/5 text-ink/40 border-ink/10 text-center cursor-not-allowed"
+                        >
+                          Full-Stack (Closed)
+                        </button>
+                      )}
                     </div>
                   </div>
 

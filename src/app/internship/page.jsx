@@ -1,11 +1,14 @@
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import Internship from "../../components/Internship";
+import { getCmsData } from "../../lib/cms";
+
+export const revalidate = 3600;
 
 export const metadata = {
-  title: "Internship Program | Video Editor & Full-Stack Developer | GrowOwl",
+  title: "Internship Program | Video Editor Intern | GrowOwl",
   description:
-    "Join the 3-month GrowOwl Internship Program for Video Editors & Full-Stack Developers. Work on real projects, get direct 1-on-1 mentorship, and unlock potential full-time career opportunities.",
+    "Join the 3-month GrowOwl Internship Program for Video Editors. Work on real projects, get direct 1-on-1 mentorship, and unlock potential full-time career opportunities.",
   keywords: [
     "GrowOwl internship program",
     "video editor internship",
@@ -19,7 +22,7 @@ export const metadata = {
     canonical: "https://www.growowl.online/internship",
   },
   openGraph: {
-    title: "Internship Program | Video Editor & Full-Stack Developer | GrowOwl",
+    title: "Internship Program | Video Editor Intern | GrowOwl",
     description:
       "A simple, practical 3-month internship program designed around real project work, mentorship, skill development, and career opportunities.",
     url: "https://www.growowl.online/internship",
@@ -77,7 +80,9 @@ const jsonLd = {
   ],
 };
 
-export default function InternshipPage() {
+export default async function InternshipPage() {
+  const hiringStatus = await getCmsData("hiring");
+
   return (
     <>
       <script
@@ -86,7 +91,7 @@ export default function InternshipPage() {
       />
       <Navbar />
       <main>
-        <Internship sectionNumber="/001/" />
+        <Internship sectionNumber="/001/" hiringStatus={hiringStatus} />
       </main>
       <Footer />
     </>

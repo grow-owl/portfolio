@@ -6,6 +6,7 @@ import {
   DEFAULT_PROJECTS,
   DEFAULT_CATEGORIES,
   DEFAULT_PRICING,
+  DEFAULT_HIRING,
 } from "../data/cms/defaultCmsData.js";
 
 // Upstash Redis Client initialization
@@ -33,6 +34,7 @@ export const DEFAULTS = {
   projects: DEFAULT_PROJECTS,
   categories: DEFAULT_CATEGORIES,
   pricing: DEFAULT_PRICING,
+  hiring: DEFAULT_HIRING,
 };
 
 /**

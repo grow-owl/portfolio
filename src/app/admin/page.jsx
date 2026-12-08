@@ -599,6 +599,9 @@ export default function AdminDashboardPage() {
                 <AdminApplicationsManager
                   passcode={passcode}
                   showToast={showToast}
+                  hiringStatus={cmsData?.hiring}
+                  onSaveHiring={(data) => handleSaveCms("hiring", data)}
+                  isSavingHiring={isSaving}
                 />
               )}
             </div>

@@ -5,6 +5,7 @@ import {
   saveCalendarItem,
   deleteCalendarItem,
   updateCalendarSettings,
+  deleteClientCalendar,
 } from "../../../../lib/calendars.js";
 
 function verifyAdminAuth(request) {
@@ -96,6 +97,17 @@ export async function POST(request) {
     if (action === "update_settings") {
       const res = updateCalendarSettings(clientId, settings || {});
       return NextResponse.json({ success: true, calendar: res.calendar });
+    }
+
+    if (action === "delete_client") {
+      const res = deleteClientCalendar(clientId);
+      if (!res.success) {
+        return NextResponse.json(
+          { success: false, message: res.message || "Client not found." },
+          { status: 404 }
+        );
+      }
+      return NextResponse.json({ success: true, calendars: res.calendars });
     }
 
     return NextResponse.json(

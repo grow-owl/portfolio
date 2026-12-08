@@ -153,3 +153,13 @@ export function updateCalendarSettings(
   writeCalendars(all);
   return { success: true, calendar: cal };
 }
+
+export function deleteClientCalendar(clientId) {
+  const all = readCalendars();
+  const exists = all.some((c) => c.id === clientId);
+  if (!exists) return { success: false, message: "Client calendar not found" };
+
+  const updated = all.filter((c) => c.id !== clientId);
+  writeCalendars(updated);
+  return { success: true, calendars: updated };
+}

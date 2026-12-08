@@ -150,9 +150,9 @@ function CalendarContent() {
   // Post detail preview modal
   const [previewPost, setPreviewPost] = useState(null);
 
-  // Month navigation (Defaults to October 2026)
-  const [currentYear, setCurrentYear] = useState(2026);
-  const [currentMonth, setCurrentMonth] = useState(9); // 9 = October
+  // Month navigation (Auto-syncs to current real-time month & year)
+  const [currentYear, setCurrentYear] = useState(() => new Date().getFullYear());
+  const [currentMonth, setCurrentMonth] = useState(() => new Date().getMonth());
 
   // Load and verify credentials on mount or query change
   useEffect(() => {
@@ -358,42 +358,33 @@ function CalendarContent() {
     });
   }, [items, selectedWeek, selectedType, selectedStatus, selectedCampaign, selectedMonthFilter, currentMonth, currentYear, searchQuery]);
 
-  // Quota and delivery calculations
-  const totalCount = items.length;
-  const publishedCount = items.filter((i) => i.status === "Published").length;
-  const inProgressCount = items.filter((i) => i.status === "In progress").length;
-  const plannedCount = items.filter((i) => i.status === "Planned").length;
+  // Quota and delivery calculations for the currently selected month & year
+  const monthItems = useMemo(() => {
+    return items.filter((item) => {
+      const parsed = parseItemDate(item.postDate);
+      return parsed ? parsed.month === currentMonth && parsed.year === currentYear : false;
+    });
+  }, [items, currentMonth, currentYear]);
+
+  const totalCount = monthItems.length;
+  const publishedCount = monthItems.filter((i) => i.status === "Published").length;
+  const inProgressCount = monthItems.filter((i) => i.status === "In progress").length;
+  const plannedCount = monthItems.filter((i) => i.status === "Planned").length;
   const progressPercent = totalCount > 0 ? Math.round((publishedCount / totalCount) * 100) : 0;
 
   // Breakdown by Type
-  const reelsPublished = items.filter((i) => i.contentType === "Reel" && i.status === "Published").length;
-  const postsPublished = items.filter((i) => (i.contentType === "Image Post" || i.contentType === "Carousel") && i.status === "Published").length;
-  const storiesPublished = items.filter((i) => i.contentType === "Story" && i.status === "Published").length;
+  const reelsPublished = monthItems.filter((i) => i.contentType === "Reel" && i.status === "Published").length;
+  const postsPublished = monthItems.filter((i) => (i.contentType === "Image Post" || i.contentType === "Carousel") && i.status === "Published").length;
+  const storiesPublished = monthItems.filter((i) => i.contentType === "Story" && i.status === "Published").length;
 
-  const reelsTarget = activeCalendar?.targets?.reels || 8;
-  const postsTarget = activeCalendar?.targets?.posts || 6;
-  const storiesTarget = activeCalendar?.targets?.stories || 12;
+  const reelsTarget = activeCalendar?.targets?.reels ?? 8;
+  const postsTarget = activeCalendar?.targets?.posts ?? 6;
+  const storiesTarget = activeCalendar?.targets?.stories ?? 12;
 
   // Month grid cells
   const monthGrid = useMemo(() => {
     return generateMonthGrid(currentYear, currentMonth);
   }, [currentYear, currentMonth]);
-
-  // Automatically sync calendar grid view to the client's configured month
-  useEffect(() => {
-    if (activeCalendar?.month) {
-      const parts = activeCalendar.month.split(" ");
-      if (parts.length === 2) {
-        const mNames = ["january","february","march","april","may","june","july","august","september","october","november","december"];
-        const mIdx = mNames.indexOf(parts[0].toLowerCase());
-        const yr = parseInt(parts[1], 10);
-        if (mIdx !== -1 && !isNaN(yr)) {
-          setCurrentMonth(mIdx);
-          setCurrentYear(yr);
-        }
-      }
-    }
-  }, [activeCalendar?.month, activeCalendar?.id]);
 
   // Group items by day number (1 - 31), strictly matching currentMonth and currentYear
   const itemsByDay = useMemo(() => {
@@ -646,7 +637,7 @@ function CalendarContent() {
                     Content Calendar
                   </h1>
                   <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
-                    {activeCalendar.month || "October 2026"}
+                    {MONTH_NAMES[currentMonth]} {currentYear}
                   </span>
                 </div>
               </div>
@@ -715,7 +706,7 @@ function CalendarContent() {
                 <div className="w-16 h-2 bg-slate-200 rounded-full overflow-hidden">
                   <div
                     className="h-full bg-purple-600 rounded-full transition-all"
-                    style={{ width: `${Math.min(100, (reelsPublished / reelsTarget) * 100)}%` }}
+                    style={{ width: `${reelsTarget > 0 ? Math.min(100, (reelsPublished / reelsTarget) * 100) : 0}%` }}
                   />
                 </div>
                 <span className="font-extrabold text-ink">
@@ -733,7 +724,7 @@ function CalendarContent() {
                 <div className="w-16 h-2 bg-slate-200 rounded-full overflow-hidden">
                   <div
                     className="h-full bg-blue-600 rounded-full transition-all"
-                    style={{ width: `${Math.min(100, (postsPublished / postsTarget) * 100)}%` }}
+                    style={{ width: `${postsTarget > 0 ? Math.min(100, (postsPublished / postsTarget) * 100) : 0}%` }}
                   />
                 </div>
                 <span className="font-extrabold text-ink">
@@ -751,7 +742,7 @@ function CalendarContent() {
                 <div className="w-16 h-2 bg-slate-200 rounded-full overflow-hidden">
                   <div
                     className="h-full bg-orange-600 rounded-full transition-all"
-                    style={{ width: `${Math.min(100, (storiesPublished / storiesTarget) * 100)}%` }}
+                    style={{ width: `${storiesTarget > 0 ? Math.min(100, (storiesPublished / storiesTarget) * 100) : 0}%` }}
                   />
                 </div>
                 <span className="font-extrabold text-ink">
@@ -801,63 +792,56 @@ function CalendarContent() {
 
             <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
               {/* Month Selector */}
-              <div className="relative shrink-0">
-                <select
-                  value={selectedMonthFilter === "all" ? "all" : `${currentYear}-${currentMonth}`}
-                  onChange={(e) => {
-                    if (e.target.value === "all") {
-                      setSelectedMonthFilter("all");
-                    } else {
+              {/* Month dropdown & navigation arrows */}
+              <div className="flex items-center gap-2 shrink-0">
+                <div className="relative shrink-0">
+                  <select
+                    value={`${currentYear}-${currentMonth}`}
+                    onChange={(e) => {
                       const [y, m] = e.target.value.split("-").map(Number);
                       setCurrentYear(y);
                       setCurrentMonth(m);
-                      setSelectedMonthFilter(m);
-                    }
-                  }}
-                  className="appearance-none bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-bold text-slate-700 pl-3 pr-7 py-2 rounded-xl focus:outline-hidden cursor-pointer"
-                >
-                  <option value="all">📅 All Months</option>
-                  <optgroup label="2026">
-                    {MONTH_NAMES.map((name, idx) => (
-                      <option key={`2026-${idx}`} value={`2026-${idx}`}>
-                        {name} 2026
-                      </option>
-                    ))}
-                  </optgroup>
-                  <optgroup label="2027">
-                    {MONTH_NAMES.map((name, idx) => (
-                      <option key={`2027-${idx}`} value={`2027-${idx}`}>
-                        {name} 2027
-                      </option>
-                    ))}
-                  </optgroup>
-                </select>
-                <ChevronDown className="w-3.5 h-3.5 absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-              </div>
-
-              {/* Sprints for the selected month */}
-              <div className="flex items-center gap-1 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setSelectedWeek("all")}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-                    selectedWeek === "all" ? "bg-slate-900 text-white shadow-xs" : "bg-slate-100 hover:bg-slate-200 text-slate-700"
-                  }`}
-                >
-                  All {selectedMonthFilter === "all" ? "Months" : MONTH_NAMES[currentMonth]}
-                </button>
-                {WEEKS_LIST.map((wk) => (
-                  <button
-                    key={wk}
-                    type="button"
-                    onClick={() => setSelectedWeek(wk)}
-                    className={`px-3 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-                      selectedWeek === wk ? "bg-slate-900 text-white shadow-xs" : "bg-slate-100 hover:bg-slate-200 text-slate-700"
-                    }`}
+                      setSelectedWeek("all");
+                    }}
+                    aria-label="Select Month and Year"
+                    className="appearance-none h-9 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold pl-3.5 pr-8 rounded-xl focus:outline-hidden cursor-pointer shadow-xs transition-colors"
                   >
-                    {wk}
+                    <optgroup label="2026" className="text-slate-900 bg-white">
+                      {MONTH_NAMES.map((name, idx) => (
+                        <option key={`2026-${idx}`} value={`2026-${idx}`} className="text-slate-900 bg-white">
+                          {name} 2026
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="2027" className="text-slate-900 bg-white">
+                      {MONTH_NAMES.map((name, idx) => (
+                        <option key={`2027-${idx}`} value={`2027-${idx}`} className="text-slate-900 bg-white">
+                          {name} 2027
+                        </option>
+                      ))}
+                    </optgroup>
+                  </select>
+                  <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-white/80 pointer-events-none" />
+                </div>
+
+                <div className="flex items-center h-9 border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+                  <button
+                    type="button"
+                    onClick={handlePrevMonth}
+                    className="h-full px-2.5 hover:bg-slate-200/70 text-slate-600 hover:text-slate-900 cursor-pointer transition-colors flex items-center justify-center"
+                    title="Previous Month"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    onClick={handleNextMonth}
+                    className="h-full px-2.5 hover:bg-slate-200/70 text-slate-600 hover:text-slate-900 cursor-pointer border-l border-slate-200 transition-colors flex items-center justify-center"
+                    title="Next Month"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
 
               <span className="text-slate-300 shrink-0 hidden sm:inline">|</span>
@@ -935,30 +919,6 @@ function CalendarContent() {
                   <h3 className="text-xs sm:text-sm font-black text-slate-800 tracking-tight">
                     {monthName} Calendar Grid ({items.length} scheduled)
                   </h3>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-slate-700 bg-white border border-slate-200 px-3 py-1 rounded-lg shadow-2xs">
-                    {monthName}
-                  </span>
-                  <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
-                    <button
-                      type="button"
-                      onClick={handlePrevMonth}
-                      className="p-1.5 hover:bg-slate-100 text-slate-600 cursor-pointer"
-                      title="Previous Month"
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleNextMonth}
-                      className="p-1.5 hover:bg-slate-100 text-slate-600 cursor-pointer border-l border-slate-200"
-                      title="Next Month"
-                    >
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
                 </div>
               </div>
 
