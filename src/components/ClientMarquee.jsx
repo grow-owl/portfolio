@@ -255,7 +255,7 @@ export default function ClientMarquee() {
               rel="noopener noreferrer"
               title={`Visit ${item.name}`}
               aria-label={`Visit ${item.name}`}
-              className="group relative flex items-center h-[48px] sm:h-[56px] lg:h-[62px] px-4 sm:px-5 lg:px-6 rounded-xl sm:rounded-2xl shadow-[0_6px_18px_rgba(0,0,0,0.1),0_2px_5px_rgba(0,0,0,0.07)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.2),0_4px_8px_rgba(0,0,0,0.1)] active:shadow-[0_12px_28px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-1 active:-translate-y-0.5 hover:brightness-[1.03] shrink-0 select-none"
+              className="group relative flex items-center h-[60px] sm:h-[72px] lg:h-[80px] px-4 sm:px-5 lg:px-6 rounded-xl sm:rounded-2xl shadow-[0_6px_18px_rgba(0,0,0,0.1),0_2px_5px_rgba(0,0,0,0.07)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.2),0_4px_8px_rgba(0,0,0,0.1)] active:shadow-[0_12px_28px_rgba(0,0,0,0.2)] transition-all duration-300 hover:-translate-y-1 active:-translate-y-0.5 hover:brightness-[1.03] shrink-0 select-none"
               style={{
                 backgroundColor: item.bg,
                 border: `1px solid ${item.border}`,

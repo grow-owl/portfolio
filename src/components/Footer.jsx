@@ -199,11 +199,11 @@ export default function Footer() {
                 +91 86095 04186
               </a>
               <a
-                href="tel:+918944800564"
+                href="tel:+919434467669"
                 itemProp="telephone"
                 className="text-xs sm:text-sm text-white/60 hover:text-white hover:translate-x-1 transition-all"
               >
-                +91 89448 00564
+                +91 94344 67669
               </a>
               <span
                 itemProp="address"

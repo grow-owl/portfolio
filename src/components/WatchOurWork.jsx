@@ -1,7 +1,18 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import Image from "next/image";
 import { useScrollReveal } from "../hooks/useScrollReveal";
+
+const DEFAULT_THUMBNAILS = {
+  "pvr-inox": "/images/reels/pvr-inox-thumb.jpg",
+  "alyona-stay": "/images/reels/alyona-stay-thumb.jpg",
+  "chai-addaa": "/images/reels/chai-addaa-thumb.jpg",
+  "pvr-inox-pov": "/images/reels/pvr-inox-pov-thumb.jpg",
+  "pvr-inox-tuesday": "/images/reels/pvr-inox-tuesday-thumb.jpg",
+  "ddine-bistro": "/images/reels/ddine-bistro-thumb.jpg",
+  "burl-india": "/images/reels/burl-india-thumb.jpg",
+};
 
 // Helper function to extract embed URL for Instagram Reels and YouTube videos
 export function getMediaEmbedUrl(url) {
@@ -458,47 +469,54 @@ export default function WatchOurWork({
                         </div>
                       </div>
                     ) : !loadedIframes[videoId] ? (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setLoadedIframes((prev) => ({ ...prev, [videoId]: true }));
-                          activateVideo(videoId);
-                        }}
-                        aria-label={`Play ${item.clientName} reel`}
-                        className="relative w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#141416] via-[#0c0c0e] to-[#1a1112] text-white cursor-pointer select-none group/facade p-6 text-center"
-                      >
-                        <div className="w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full bg-white/10 border border-white/20 backdrop-blur-xs flex items-center justify-center mb-5 group-hover/facade:scale-110 group-hover/facade:bg-accent group-hover/facade:border-accent transition-all duration-300 shadow-[0_8px_30px_rgba(0,0,0,0.4)]">
-                          <svg
-                            width="26"
-                            height="30"
-                            viewBox="0 0 54 60"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="w-6 h-6 sm:w-7 sm:h-7 ml-1"
+                      (() => {
+                        const thumbSrc = item.thumbnail || DEFAULT_THUMBNAILS[item.id] || DEFAULT_THUMBNAILS[videoId];
+                        return (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setLoadedIframes((prev) => ({ ...prev, [videoId]: true }));
+                              activateVideo(videoId);
+                            }}
+                            aria-label={`Play ${item.clientName} reel`}
+                            className="relative w-full h-full flex flex-col items-center justify-center bg-[#0c0c0e] text-white cursor-pointer select-none group/facade overflow-hidden text-center"
                           >
-                            <path
-                              d="M48.8 26.54c2.93 1.7 2.93 5.92 0 7.62L10.3 56.5c-2.93 1.7-6.6-.42-6.6-3.81V7.31c0-3.39 3.67-5.51 6.6-3.81l38.5 22.34z"
-                              fill="white"
-                            />
-                          </svg>
-                        </div>
+                            {thumbSrc && (
+                              <Image
+                                src={thumbSrc}
+                                alt={`${item.clientName} Reel Thumbnail`}
+                                fill
+                                sizes="(max-width: 640px) 280px, 340px"
+                                className="object-cover transition-transform duration-500 group-hover/facade:scale-105"
+                              />
+                            )}
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/20" />
 
-                        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-accent bg-accent/15 border border-accent/30 px-2.5 py-0.5 rounded-full mb-2">
-                          {item.clientCategory || "Featured Reel"}
-                        </span>
-                        <h3 className="text-sm sm:text-base font-bold text-white leading-snug mb-1.5">
-                          {item.clientName}
-                        </h3>
-                        {item.description && (
-                          <p className="text-[11px] sm:text-xs text-white/60 line-clamp-2 max-w-[230px] leading-relaxed">
-                            {item.description}
-                          </p>
-                        )}
-                        <span className="mt-4 text-[10px] font-semibold uppercase tracking-wider text-white/50 group-hover/facade:text-white/90 transition-colors">
-                          Tap to Play Reel
-                        </span>
-                      </button>
+                            <div className="relative z-10 w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full bg-black/45 border border-white/30 backdrop-blur-xs flex items-center justify-center group-hover/facade:scale-110 group-hover/facade:bg-accent group-hover/facade:border-accent transition-all duration-300 shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
+                              <svg
+                                width="26"
+                                height="30"
+                                viewBox="0 0 54 60"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="w-6 h-6 sm:w-7 sm:h-7 ml-1"
+                              >
+                                <path
+                                  d="M48.8 26.54c2.93 1.7 2.93 5.92 0 7.62L10.3 56.5c-2.93 1.7-6.6-.42-6.6-3.81V7.31c0-3.39 3.67-5.51 6.6-3.81l38.5 22.34z"
+                                  fill="white"
+                                />
+                              </svg>
+                            </div>
+
+                            <div className="absolute inset-x-0 bottom-0 z-10 p-4 text-left">
+                              <h3 className="text-sm font-bold text-white leading-snug truncate">
+                                {item.clientName}
+                              </h3>
+                            </div>
+                          </button>
+                        );
+                      })()
                     ) : (
                       <>
                         {(() => {

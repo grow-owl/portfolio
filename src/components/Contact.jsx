@@ -201,10 +201,10 @@ export default function Contact({ sectionNumber = "/009/" }) {
                   Alternate Phone
                 </span>
                 <a
-                  href="tel:+918944800564"
+                  href="tel:+919434467669"
                   className="text-base font-medium text-white hover:text-accent transition-colors"
                 >
-                  +91 89448 00564
+                  +91 94344 67669
                 </a>
               </div>
               <div>

@@ -4,6 +4,7 @@ export const DEFAULT_REELS = [
   {
     id: "pvr-inox",
     videoUrl: "https://www.instagram.com/reel/DeExBwcR77V/?stkn=MWoydDUybzR0YmkwcQ==",
+    thumbnail: "/images/reels/pvr-inox-thumb.jpg",
     clientName: "PVR INOX Siliguri",
     clientCategory: "Entertainment & Cinema",
     clientLink: "https://www.instagram.com/reel/DeExBwcR77V/",
@@ -12,6 +13,7 @@ export const DEFAULT_REELS = [
   {
     id: "ddine-bistro",
     videoUrl: "https://www.instagram.com/reel/DdGCfd2zeQk/?stkn=ajliemY5emIwb3Rt",
+    thumbnail: "/images/reels/ddine-bistro-thumb.jpg",
     clientName: "The Mountain Soul Bistro",
     clientCategory: "Hospitality & Restaurant",
     clientLink: "https://ddinekitchen.shop",
@@ -20,6 +22,7 @@ export const DEFAULT_REELS = [
   {
     id: "burl-india",
     videoUrl: "https://www.instagram.com/reel/DeMiGCKS2yY/?stkn=MXYyZWN3bWp3Z2J0cA==",
+    thumbnail: "/images/reels/burl-india-thumb.jpg",
     clientName: "Burl India",
     clientCategory: "Wood Craft & Design",
     clientLink: "https://www.instagram.com/reel/DeMiGCKS2yY/",
@@ -28,6 +31,7 @@ export const DEFAULT_REELS = [
   {
     id: "chai-addaa",
     videoUrl: "https://www.instagram.com/reel/DeMiDn0ThiV/?stkn=aHMybGltMnQwZ2I1",
+    thumbnail: "/images/reels/chai-addaa-thumb.jpg",
     clientName: "Siliguri's Chai Addaa",
     clientCategory: "Rooftop Cafe & Food",
     clientLink: "https://www.instagram.com/reel/DeMiDn0ThiV/",
@@ -46,6 +50,7 @@ export const DEFAULT_REELS = [
   {
     id: "pvr-inox-pov",
     videoUrl: "https://www.instagram.com/reel/DemSJIBhkX1/?srtk=MWp4M2VlbWdqN3Vi",
+    thumbnail: "/images/reels/pvr-inox-pov-thumb.jpg",
     clientName: "PVR INOX Siliguri",
     clientCategory: "Entertainment & Cinema",
     clientLink: "https://www.instagram.com/reel/DemSJIBhkX1/",
@@ -54,6 +59,7 @@ export const DEFAULT_REELS = [
   {
     id: "pvr-inox-tuesday",
     videoUrl: "https://www.instagram.com/reel/DeWxsdiS9ii/?exln=MXVxeTFwNXVvbWpoZg==",
+    thumbnail: "/images/reels/pvr-inox-tuesday-thumb.jpg",
     clientName: "PVR INOX Siliguri",
     clientCategory: "Entertainment & Cinema",
     clientLink: "https://www.instagram.com/reel/DeWxsdiS9ii/",
