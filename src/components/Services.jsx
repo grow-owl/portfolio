@@ -123,8 +123,8 @@ export default function Services({ sectionNumber = "/002/", isLanding = false })
               </em>
             </h2>
 
-            <p className="text-sm sm:text-base text-ink/65 max-w-[560px] mx-auto leading-[1.65]">
-              Comprehensive digital solutions engineered for growth, high conversion, and real local impact.
+            <p className="text-sm sm:text-base text-ink/65 max-w-[580px] mx-auto leading-[1.65]">
+              Custom web development, social media marketing, viral reels, and SEO services engineered for high conversion and real business growth.
             </p>
           </div>
 

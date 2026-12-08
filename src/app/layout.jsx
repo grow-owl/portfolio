@@ -19,9 +19,9 @@ const playfair = Playfair_Display({
 
 export const metadata = {
   metadataBase: new URL("https://www.growowl.online"),
-  title: "GrowOwl | We Help Local Businesses Grow Online",
+  title: "GrowOwl | Websites, Social Media & Digital Growth Studio",
   description:
-    "GrowOwl helps local businesses grow online through Google, social media, and smarter software. Custom high-performance websites and digital tools designed to increase sales.",
+    "GrowOwl helps businesses grow online with custom websites, viral reels, social media marketing, and technical SEO built to drive real sales.",
   keywords: [
     "web development agency",
     "web design company",
@@ -73,16 +73,16 @@ export const metadata = {
   openGraph: {
     type: "website",
     url: "https://www.growowl.online/",
-    title: "GrowOwl | We Help Local Businesses Grow Online",
+    title: "GrowOwl | Websites, Social Media & Digital Growth Studio",
     description:
-      "GrowOwl helps local businesses grow online through Google, social media, and smarter software. Custom high-performance websites and digital tools designed to increase sales.",
+      "GrowOwl helps businesses grow online with custom websites, viral reels, social media marketing, and technical SEO built to drive real sales.",
     siteName: "GrowOwl Studio",
     images: [
       {
         url: "https://www.growowl.online/images/og-image.png",
         width: 1200,
         height: 630,
-        alt: "GrowOwl Studio | We Help Local Businesses Grow Online",
+        alt: "GrowOwl | Websites, Social Media & Digital Growth Studio",
       },
     ],
     locale: "en_US",
@@ -90,9 +90,9 @@ export const metadata = {
   twitter: {
     card: "summary_large_image",
     url: "https://www.growowl.online/",
-    title: "GrowOwl | We Help Local Businesses Grow Online",
+    title: "GrowOwl | Websites, Social Media & Digital Growth Studio",
     description:
-      "GrowOwl helps local businesses grow online through Google, social media, and smarter software. Custom high-performance websites and digital tools designed to increase sales.",
+      "GrowOwl helps businesses grow online with custom websites, viral reels, social media marketing, and technical SEO built to drive real sales.",
     images: ["https://www.growowl.online/images/og-image.png"],
   },
   robots: {
