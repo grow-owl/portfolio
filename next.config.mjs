@@ -28,6 +28,11 @@ const nextConfig = {
         destination: "/internship",
         permanent: true,
       },
+      {
+        source: "/:num(00[1-9])",
+        destination: "/",
+        permanent: true,
+      },
     ];
   },
 };
