@@ -23,6 +23,23 @@ export const metadata = {
     description:
       "A selection of our most impactful work across web design, branding, and digital strategy.",
     url: "https://www.growowl.online/work",
+    siteName: "GrowOwl Studio",
+    type: "website",
+    images: [
+      {
+        url: "https://www.growowl.online/images/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "GrowOwl Studio Portfolio",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Featured Client Projects & Web Portfolio | GrowOwl Studio",
+    description:
+      "A selection of our most impactful work across web design, branding, and digital strategy.",
+    images: ["https://www.growowl.online/images/og-image.png"],
   },
 };
 

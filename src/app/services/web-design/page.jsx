@@ -23,6 +23,23 @@ export const metadata = {
     description:
       "Bespoke web design & UI/UX studio crafting intuitive interfaces, visual brand identities, and high-converting responsive web designs.",
     url: "https://www.growowl.online/services/web-design",
+    siteName: "GrowOwl Studio",
+    type: "website",
+    images: [
+      {
+        url: "https://www.growowl.online/images/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "GrowOwl Web Design & UI/UX Studio",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Bespoke Web Design & UI/UX Studio | Figma & Modern Minimal | GrowOwl",
+    description:
+      "Bespoke web design & UI/UX studio crafting intuitive interfaces, visual brand identities, and high-converting responsive web designs.",
+    images: ["https://www.growowl.online/images/og-image.png"],
   },
 };
 

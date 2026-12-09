@@ -41,6 +41,22 @@ export async function generateMetadata({ params }) {
       title: `${category.fullName} - Video Marketing Strategy & Scripts`,
       description: deepDive.heroTagline,
       url: `https://www.growowl.online/videos/${categorySlug}`,
+      siteName: "GrowOwl Studio",
+      type: "website",
+      images: [
+        {
+          url: "https://www.growowl.online/images/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: `${category.fullName} Video Marketing Strategy | GrowOwl`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${category.fullName} - Video Marketing Strategy & Scripts`,
+      description: deepDive.heroTagline,
+      images: ["https://www.growowl.online/images/og-image.png"],
     },
   };
 }

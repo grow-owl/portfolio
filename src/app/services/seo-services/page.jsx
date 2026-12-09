@@ -23,6 +23,23 @@ export const metadata = {
     description:
       "Data-driven technical SEO, on-page optimization, Schema JSON-LD data, and Local SEO services to rank #1 on Google.",
     url: "https://www.growowl.online/services/seo-services",
+    siteName: "GrowOwl Studio",
+    type: "website",
+    images: [
+      {
+        url: "https://www.growowl.online/images/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "GrowOwl Technical SEO Services",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Technical SEO & Search Marketing Agency Services | GrowOwl",
+    description:
+      "Data-driven technical SEO, on-page optimization, Schema JSON-LD data, and Local SEO services to rank #1 on Google.",
+    images: ["https://www.growowl.online/images/og-image.png"],
   },
 };
 

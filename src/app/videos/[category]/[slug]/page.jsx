@@ -41,6 +41,22 @@ export async function generateMetadata({ params }) {
       title: `${guide.title} - 60s Script Blueprint | GrowOwl`,
       description: `Step-by-step production blueprint and viral hooks tailored for ${category.fullName}.`,
       url: `https://www.growowl.online/videos/${categorySlug}/${slug}`,
+      siteName: "GrowOwl Studio",
+      type: "website",
+      images: [
+        {
+          url: "https://www.growowl.online/images/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: `${guide.title} - GrowOwl Video Blueprint`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${guide.title} - 60s Script Blueprint | GrowOwl`,
+      description: `Step-by-step production blueprint and viral hooks tailored for ${category.fullName}.`,
+      images: ["https://www.growowl.online/images/og-image.png"],
     },
   };
 }

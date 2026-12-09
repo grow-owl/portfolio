@@ -26,6 +26,23 @@ export const metadata = {
     description:
       "Transparent pricing for website development, business profile listings (@ ₹2,000), and flexible monthly SEO plans.",
     url: "https://www.growowl.online/pricing",
+    siteName: "GrowOwl Studio",
+    type: "website",
+    images: [
+      {
+        url: "https://www.growowl.online/images/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "GrowOwl Studio Pricing Plans",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Website, Listing & SEO Pricing Plans | GrowOwl Studio",
+    description:
+      "Transparent pricing for website development, business profile listings (@ ₹2,000), and flexible monthly SEO plans.",
+    images: ["https://www.growowl.online/images/og-image.png"],
   },
 };
 

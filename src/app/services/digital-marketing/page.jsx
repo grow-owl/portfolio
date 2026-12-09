@@ -25,6 +25,23 @@ export const metadata = {
     description:
       "Data-driven digital marketing agency specializing in lead generation, PPC Google Ads management, conversion rate optimization (CRO), and growth funnels.",
     url: "https://www.growowl.online/services/digital-marketing",
+    siteName: "GrowOwl Studio",
+    type: "website",
+    images: [
+      {
+        url: "https://www.growowl.online/images/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "GrowOwl Digital Marketing & Performance Ads",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Digital Marketing & Performance Ads Agency | PPC & Lead Gen | GrowOwl",
+    description:
+      "Data-driven digital marketing agency specializing in lead generation, PPC Google Ads management, conversion rate optimization (CRO), and growth funnels.",
+    images: ["https://www.growowl.online/images/og-image.png"],
   },
 };
 

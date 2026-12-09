@@ -21,6 +21,23 @@ export const metadata = {
     description:
       "Answers to the questions people usually ask about our web development, web design, and SEO services.",
     url: "https://www.growowl.online/faq",
+    siteName: "GrowOwl Studio",
+    type: "website",
+    images: [
+      {
+        url: "https://www.growowl.online/images/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "GrowOwl Studio FAQ",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Frequently Asked Questions (FAQ) | Web Development & SEO | GrowOwl",
+    description:
+      "Answers to the questions people usually ask about our web development, web design, and SEO services.",
+    images: ["https://www.growowl.online/images/og-image.png"],
   },
 };
 

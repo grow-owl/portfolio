@@ -29,7 +29,7 @@ export const metadata = {
     siteName: "GrowOwl Studio",
     images: [
       {
-        url: "/images/growowl-logo.webp",
+        url: "https://www.growowl.online/images/og-image.png",
         width: 1200,
         height: 630,
         alt: "GrowOwl Internship Program",
@@ -37,6 +37,13 @@ export const metadata = {
     ],
     locale: "en_US",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Internship Program | Video Editor Intern | GrowOwl",
+    description:
+      "A simple, practical 3-month internship program designed around real project work, mentorship, skill development, and career opportunities.",
+    images: ["https://www.growowl.online/images/og-image.png"],
   },
 };
 

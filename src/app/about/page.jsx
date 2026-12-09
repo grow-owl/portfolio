@@ -23,6 +23,23 @@ export const metadata = {
     description:
       "A collective of strategic freelance designers and full stack developers who believe great digital work should be felt, not just seen.",
     url: "https://www.growowl.online/about",
+    siteName: "GrowOwl Studio",
+    type: "website",
+    images: [
+      {
+        url: "https://www.growowl.online/images/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "About GrowOwl Studio",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About GrowOwl Studio | Freelance Web Developers & Designers",
+    description:
+      "A collective of strategic freelance designers and full stack developers who believe great digital work should be felt, not just seen.",
+    images: ["https://www.growowl.online/images/og-image.png"],
   },
 };
 

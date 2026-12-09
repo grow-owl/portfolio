@@ -23,6 +23,23 @@ export const metadata = {
     description:
       "How we guide every project to the finish line: strategic discovery, bespoke design & build, and continuous post-launch optimization.",
     url: "https://www.growowl.online/process",
+    siteName: "GrowOwl Studio",
+    type: "website",
+    images: [
+      {
+        url: "https://www.growowl.online/images/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "GrowOwl Studio Process",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Our Web Design & Development Process | GrowOwl Studio",
+    description:
+      "How we guide every project to the finish line: strategic discovery, bespoke design & build, and continuous post-launch optimization.",
+    images: ["https://www.growowl.online/images/og-image.png"],
   },
 };
 

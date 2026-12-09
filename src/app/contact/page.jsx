@@ -23,6 +23,23 @@ export const metadata = {
     description:
       "Looking for high-converting websites (₹6,000 - ₹60,000) or business listings across Google, Apple, Swiggy & Zomato (@ ₹2,000 each)? Contact us today.",
     url: "https://www.growowl.online/contact",
+    siteName: "GrowOwl Studio",
+    type: "website",
+    images: [
+      {
+        url: "https://www.growowl.online/images/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Contact GrowOwl Studio",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Get in Touch | Contact GrowOwl Studio Web Agency",
+    description:
+      "Looking for high-converting websites (₹6,000 - ₹60,000) or business listings across Google, Apple, Swiggy & Zomato (@ ₹2,000 each)? Contact us today.",
+    images: ["https://www.growowl.online/images/og-image.png"],
   },
 };
 

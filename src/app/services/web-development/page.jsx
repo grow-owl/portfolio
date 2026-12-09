@@ -24,6 +24,23 @@ export const metadata = {
     description:
       "Engineered full-stack React & Next.js web applications, e-commerce stores, custom databases, and sub-second performance.",
     url: "https://www.growowl.online/services/web-development",
+    siteName: "GrowOwl Studio",
+    type: "website",
+    images: [
+      {
+        url: "https://www.growowl.online/images/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "GrowOwl Custom Web Development",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Custom Full Stack Web Development Agency | Next.js & React | GrowOwl",
+    description:
+      "Engineered full-stack React & Next.js web applications, e-commerce stores, custom databases, and sub-second performance.",
+    images: ["https://www.growowl.online/images/og-image.png"],
   },
 };
 

@@ -24,6 +24,17 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: "/:path*",
+        has: [
+          {
+            type: "host",
+            value: "growowl.online",
+          },
+        ],
+        destination: "https://www.growowl.online/:path*",
+        permanent: true,
+      },
+      {
         source: "/careers",
         destination: "/internship",
         permanent: true,
