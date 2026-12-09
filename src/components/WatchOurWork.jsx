@@ -510,9 +510,9 @@ export default function WatchOurWork({
                             </div>
 
                             <div className="absolute inset-x-0 bottom-0 z-10 p-4 text-left">
-                              <h3 className="text-sm font-bold text-white leading-snug truncate">
+                              <span className="block text-sm font-bold text-white leading-snug truncate">
                                 {item.clientName}
-                              </h3>
+                              </span>
                             </div>
                           </button>
                         );
